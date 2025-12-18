@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>斗兽棋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial Unicode MS', 'SimHei', 'sans-serif';
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 36px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        #mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button.active {
+            background-color: #2196F3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        #game-info {
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            width: 100%;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        #game-canvas {
+            border: 3px solid #333;
+            border-radius: 5px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        #controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        #ai-speed {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        #ai-speed label {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        #speed-slider {
+            width: 150px;
+            cursor: pointer;
+        }
+        
+        #speed-value {
+            font-weight: bold;
+            color: #2196F3;
+            min-width: 60px;
+        }
+        
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            #game-container {
+                padding: 10px;
+            }
+            
+            button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            #controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>斗兽棋</h1>
+    
+    <div id="game-container">
+        <div id="mode-selector">
+            <button id="two-player" class="active">双人对战</button>
+            <button id="human-ai">人机对战</button>
+            <button id="ai-vs-ai">AI博弈</button>
+        </div>
+        
+        <div id="game-info">
+            当前模式：双人对战 | 当前玩家：红方
+        </div>
+        
+        <canvas id="game-canvas" width="630" height="560"></canvas>
+        
+        <div id="controls">
+            <button id="new-game">新游戏</button>
+            <div id="ai-speed">
+                <label for="speed-slider">AI思考速度：</label>
+                <input type="range" id="speed-slider" min="100" max="2000" value="1000" step="100">
+                <span id="speed-value">1000ms</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="animal_chess.js?v=12.0"></script>
+</body>
+</html>

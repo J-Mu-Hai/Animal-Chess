@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试游戏模式持久化</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .pass { background-color: #d4edda; color: #155724; }
+        .fail { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>测试游戏模式持久化功能</h1>
+    
+    <div class="test-section">
+        <h2>测试1: 游戏模式切换和保存</h2>
+        <button onclick="testModeSwitching()">运行测试</button>
+        <div id="test1-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试2: 新游戏时模式保持</h2>
+        <button onclick="testNewGameMode()">运行测试</button>
+        <div id="test2-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试3: AI速度设置保存</h2>
+        <button onclick="testAISpeedSaving()">运行测试</button>
+        <div id="test3-result" class="result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>实际游戏测试</h2>
+        <p>点击下方按钮在新窗口中测试实际游戏:</p>
+        <button onclick="window.open('index.html', '_blank')">打开游戏</button>
+    </div>
+
+    <script>
+        // 模拟GameController的关键功能进行测试
+        class MockGameController {
+            constructor() {
+                this.game = {
+                    gameMode: 'two-player', // 默认双人对战
+                    aiSpeed: 1000          // 默认1000ms
+                };
+                
+                // 保存当前选择的游戏模式和AI速度
+                this.currentGameMode = this.game.gameMode;
+                this.currentAISpeed = this.game.aiSpeed;
+            }
+            
+            setMode(mode) {
+                this.game.gameMode = mode;
+                this.currentGameMode = mode; // 保存当前游戏模式
+                return mode;
+            }
+            
+            setAISpeed(speed) {
+                this.game.aiSpeed = speed;
+                this.currentAISpeed = this.game.aiSpeed; // 保存当前AI速度
+                return speed;
+            }
+            
+            newGame() {
+                // 模拟创建新游戏并应用保存的模式和速度
+                this.game = {
+                    gameMode: this.currentGameMode,
+                    aiSpeed: this.currentAISpeed
+                };
+                return this.game;
+            }
+            
+            getCurrentState() {
+                return {
+                    currentGameMode: this.currentGameMode,
+                    currentAISpeed: this.currentAISpeed,
+                    game: {
+                        gameMode: this.game.gameMode,
+                        aiSpeed: this.game.aiSpeed
+                    }
+                };
+            }
+        }
+        
+        // 测试1: 游戏模式切换和保存
+        function testModeSwitching() {
+            const controller = new MockGameController();
+            let results = [];
+            
+            // 测试初始状态
+            results.push(controller.getCurrentState().currentGameMode === 'two-player' ? '✓ 初始模式正确' : '✗ 初始模式错误');
+            
+            // 测试切换到人机会战模式
+            controller.setMode('human-ai');
+            results.push(controller.getCurrentState().currentGameMode === 'human-ai' ? '✓ 人机模式切换正确' : '✗ 人机模式切换错误');
+            
+            // 测试切换到AI对战模式
+            controller.setMode('ai-vs-ai');
+            results.push(controller.getCurrentState().currentGameMode === 'ai-vs-ai' ? '✓ AI对战模式切换正确' : '✗ AI对战模式切换错误');
+            
+            // 测试切换回双人对战模式
+            controller.setMode('two-player');
+            results.push(controller.getCurrentState().currentGameMode === 'two-player' ? '✓ 双人模式切换正确' : '✗ 双人模式切换错误');
+            
+            // 显示结果
+            const resultDiv = document.getElementById('test1-result');
+            resultDiv.innerHTML = results.join('<br>');
+            resultDiv.className = results.every(r => r.startsWith('✓')) ? 'result pass' : 'result fail';
+        }
+        
+        // 测试2: 新游戏时模式保持
+        function testNewGameMode() {
+            const controller = new MockGameController();
+            let results = [];
+            
+            // 测试初始状态
+            results.push(controller.getCurrentState().game.gameMode === 'two-player' ? '✓ 初始游戏模式正确' : '✗ 初始游戏模式错误');
+            
+            // 切换模式并创建新游戏
+            controller.setMode('human-ai');
+            const newGame = controller.newGame();
+            results.push(newGame.gameMode === 'human-ai' ? '✓ 新游戏保持人机模式' : '✗ 新游戏未能保持人机模式');
+            
+            // 切换到AI对战模式并创建新游戏
+            controller.setMode('ai-vs-ai');
+            const newGame2 = controller.newGame();
+            results.push(newGame2.gameMode === 'ai-vs-ai' ? '✓ 新游戏保持AI对战模式' : '✗ 新游戏未能保持AI对战模式');
+            
+            // 显示结果
+            const resultDiv = document.getElementById('test2-result');
+            resultDiv.innerHTML = results.join('<br>');
+            resultDiv.className = results.every(r => r.startsWith('✓')) ? 'result pass' : 'result fail';
+        }
+        
+        // 测试3: AI速度设置保存
+        function testAISpeedSaving() {
+            const controller = new MockGameController();
+            let results = [];
+            
+            // 测试初始状态
+            results.push(controller.getCurrentState().game.aiSpeed === 1000 ? '✓ 初始AI速度正确' : '✗ 初始AI速度错误');
+            
+            // 更改AI速度
+            controller.setAISpeed(500);
+            results.push(controller.getCurrentState().currentAISpeed === 500 ? '✓ AI速度更改正确' : '✗ AI速度更改错误');
+            
+            // 创建新游戏并验证速度保持
+            const newGame = controller.newGame();
+            results.push(newGame.aiSpeed === 500 ? '✓ 新游戏保持AI速度' : '✗ 新游戏未能保持AI速度');
+            
+            // 再次更改AI速度
+            controller.setAISpeed(1500);
+            results.push(controller.getCurrentState().currentAISpeed === 1500 ? '✓ AI速度再次更改正确' : '✗ AI速度再次更改错误');
+            
+            // 创建新游戏并验证速度保持
+            const newGame2 = controller.newGame();
+            results.push(newGame2.aiSpeed === 1500 ? '✓ 新游戏再次保持AI速度' : '✗ 新游戏未能再次保持AI速度');
+            
+            // 显示结果
+            const resultDiv = document.getElementById('test3-result');
+            resultDiv.innerHTML = results.join('<br>');
+            resultDiv.className = results.every(r => r.startsWith('✓')) ? 'result pass' : 'result fail';
+        }
+        
+        // 页面加载时自动运行所有测试
+        window.onload = function() {
+            console.log('测试页面加载完成，点击按钮运行测试');
+        };
+    </script>
+</body>
+</html>
